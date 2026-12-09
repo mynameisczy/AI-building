@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hotradar"
+version = "0.1.0"
+description = "热点雷达：关键词监控 + 领域热点发现，AI 识别真假，实时通知"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi[standard]>=0.135",
+    "apscheduler>=3.10,<4",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.setuptools]
+packages = ["hotradar"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
