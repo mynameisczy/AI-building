@@ -6,6 +6,7 @@
 - **领域热点榜**：设定领域（如「AI 编程」），每隔一段时间自动汇总最近 24 小时的热点，合并同一事件、按热度排行
 - **实时通知**：页面实时推送（SSE）+ 浏览器系统通知 + 顶部电报带滚动
 - 响应式页面，桌面三栏 / 手机底部 Tab
+- **Agent Skill**：`skill/hot-radar/` 让 Claude Code 等 AI 直接帮你盯关键词、查热点（见下文）
 
 ![桌面](docs/screenshots/desktop.png)
 
@@ -54,6 +55,29 @@ uvicorn hotradar.main:app --port 8000
 | POST | `/api/scopes/{id}/scan` | 立即扫描领域 |
 | GET | `/api/scopes/{id}/hotspots` | 最新热点榜 |
 | GET | `/api/events` | SSE 实时事件：`alert` / `scan` / `hotspots` |
+
+## Agent Skill（给其他 AI 用）
+
+`skill/hot-radar/` 是一个标准 Agent Skill：`SKILL.md` 告诉 AI 何时、如何使用，`scripts/radar.py` 是零依赖的命令行客户端（只用 Python 标准库），通过上面的 API 操作本服务。
+
+安装到 Claude Code（全局，所有项目可用）：
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s "$PWD/skill/hot-radar" ~/.claude/skills/hot-radar   # 软链接：skill 能自动找到本项目并启动服务
+```
+
+如果是复制而不是软链接，请设置 `HOTRADAR_HOME=本项目目录`；服务不在本机时设置 `HOTRADAR_URL`。
+
+之后直接对 AI 说「帮我盯着 GPT-6，有消息告诉我」「AI 编程最近有什么热点」「这条 Cursor 改名的消息是真的吗」即可。也可以手动用：
+
+```bash
+python skill/hot-radar/scripts/radar.py status
+python skill/hot-radar/scripts/radar.py watch "GPT-6" --scan
+python skill/hot-radar/scripts/radar.py alerts --keyword GPT-6
+python skill/hot-radar/scripts/radar.py hotspots "AI 编程" --scan
+python skill/hot-radar/scripts/radar.py listen --timeout 600 --count 1
+```
 
 ## 开发
 
