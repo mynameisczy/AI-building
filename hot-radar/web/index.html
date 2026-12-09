@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07090a">
+  <title>HOTRADAR · 热点雷达</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%2339ff88' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2339ff88' stroke-width='1.5'/%3E%3Cpath d='M16 16 L27 9' stroke='%2339ff88' stroke-width='2'/%3E%3Ccircle cx='22' cy='20' r='2.5' fill='%23ffb547'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-tab="feed">
+  <!-- SVG icon sprite (Lucide-style strokes) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></symbol>
+    <symbol id="i-feed" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M10 14 20 4M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  </svg>
+
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="9"/><path class="sweep" d="M20 20 L36 12"/>
+      </svg>
+      <div>
+        <h1>HOTRADAR</h1>
+        <p class="brand-sub">热点雷达 · AI 编程吃瓜一线</p>
+      </div>
+    </div>
+    <div class="status" role="status" aria-live="polite">
+      <div class="chip" id="chip-link" title="实时连接状态"><span class="led" id="led"></span><span id="link-text">连接中</span></div>
+      <div class="chip" id="chip-ai"><svg class="ic"><use href="#i-cpu"/></svg><span id="ai-text">—</span></div>
+      <div class="chip chip-count" title="下一次关键词扫描"><span class="chip-label">NEXT SWEEP</span><span id="countdown" class="mono">--:--</span></div>
+      <button class="chip chip-btn" id="btn-notify" type="button"><svg class="ic"><use href="#i-bell"/></svg><span id="notify-text">开启通知</span></button>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="最新告警电报带">
+    <span class="ticker-tag">WIRE</span>
+    <div class="ticker-viewport"><div class="ticker-track" id="ticker"><span class="ticker-item muted">等待第一条情报……</span></div></div>
+  </div>
+
+  <main class="grid">
+    <!-- TARGETS -->
+    <section class="panel" id="panel-targets" aria-labelledby="h-targets">
+      <div class="panel-head">
+        <h2 id="h-targets"><span class="idx">01</span>监控目标 <small>TARGETS</small></h2>
+      </div>
+      <div class="radar" aria-hidden="true">
+        <div class="radar-sweep"></div>
+        <div class="radar-blips" id="blips"></div>
+        <div class="radar-readout"><span id="stat-found">0</span> 今日拦截 · <span id="stat-alerts">0</span> 告警</div>
+      </div>
+      <form class="add-form" id="form-keyword" autocomplete="off">
+        <label for="input-keyword">添加监控关键词</label>
+        <div class="input-row">
+          <input id="input-keyword" name="term" maxlength="80" required placeholder="例如：GPT-6 发布、Claude Code 更新">
+          <button type="submit" class="btn btn-primary" aria-label="添加关键词"><svg class="ic"><use href="#i-plus"/></svg><span>锁定</span></button>
+        </div>
+        <p class="hint">添加后立即做一次基线扫描；之后出现的<strong>新</strong>内容经过真伪判定才会推送。</p>
+        <p class="form-error" id="keyword-error" role="alert"></p>
+      </form>
+      <ul class="targets" id="targets" aria-label="关键词列表"></ul>
+    </section>
+
+    <!-- FEED -->
+    <section class="panel" id="panel-feed" aria-labelledby="h-feed">
+      <div class="panel-head">
+        <h2 id="h-feed"><span class="idx">02</span>告警流 <small>INTERCEPTS</small></h2>
+        <div class="seg" role="tablist" aria-label="告警视图">
+          <button role="tab" aria-selected="true" data-view="notified" type="button">已推送</button>
+          <button role="tab" aria-selected="false" data-view="all" type="button">全部拦截</button>
+        </div>
+      </div>
+      <div class="feed-tools">
+        <label class="sr-only" for="filter-keyword">按关键词筛选</label>
+        <select id="filter-keyword"><option value="">全部关键词</option></select>
+        <button class="btn btn-ghost" id="btn-read-all" type="button"><svg class="ic"><use href="#i-check"/></svg>全部已读</button>
+      </div>
+      <ol class="feed" id="feed" aria-live="polite"></ol>
+    </section>
+
+    <!-- HOTBOARD -->
+    <section class="panel" id="panel-hot" aria-labelledby="h-hot">
+      <div class="panel-head">
+        <h2 id="h-hot"><span class="idx">03</span>热点榜 <small>HOTBOARD</small></h2>
+        <button class="btn btn-ghost" id="btn-scan-scope" type="button" disabled><svg class="ic"><use href="#i-scan"/></svg>立即扫描</button>
+      </div>
+      <div class="scopes" id="scopes" role="tablist" aria-label="监控领域"></div>
+      <form class="add-form add-scope" id="form-scope" autocomplete="off">
+        <label for="input-scope" class="sr-only">添加领域</label>
+        <div class="input-row">
+          <input id="input-scope" maxlength="60" required placeholder="添加领域，例如：AI 编程">
+          <button type="submit" class="btn btn-icon" aria-label="添加领域"><svg class="ic"><use href="#i-plus"/></svg></button>
+        </div>
+        <p class="form-error" id="scope-error" role="alert"></p>
+      </form>
+      <p class="scope-meta" id="scope-meta"></p>
+      <ol class="hotboard" id="hotboard"></ol>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="主导航">
+    <button type="button" data-goto="targets"><svg class="ic"><use href="#i-target"/></svg><span>目标</span></button>
+    <button type="button" data-goto="feed" aria-current="page"><svg class="ic"><use href="#i-feed"/></svg><span>告警</span><b class="badge" id="badge-unread" hidden>0</b></button>
+    <button type="button" data-goto="hot"><svg class="ic"><use href="#i-flame"/></svg><span>热点</span></button>
+  </nav>
+
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+
+  <template id="tpl-empty"><li class="empty"><span class="empty-glyph">◎</span><p></p></li></template>
+  <script src="/app.js" defer></script>
+</body>
+</html>
